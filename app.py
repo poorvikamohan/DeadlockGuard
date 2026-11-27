@@ -3,6 +3,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from pathlib import Path
 import ctypes
 import os
+import platform
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend"
@@ -44,14 +45,18 @@ class System(ctypes.Structure):
 
 # ---------------- LOAD C BACKEND ----------------
 
-dll_path = ROOT / "deadlock.dll"
+# Load the correct C backend for the operating system
+if platform.system() == "Windows":
+    library_path = ROOT / "deadlock.dll"
+else:
+    library_path = ROOT / "libdeadlock.so"
 
-if not dll_path.exists():
+if not library_path.exists():
     raise FileNotFoundError(
-        "deadlock.dll not found. Compile the C backend first."
+        f"DeadlockGuard backend not found: {library_path}"
     )
 
-backend = ctypes.CDLL(str(dll_path))
+backend = ctypes.CDLL(str(library_path))
 
 backend.initializeSystem.argtypes = [
     ctypes.POINTER(System),

@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeadlockGuard | OS Monitor</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Interactive graph library -->
+    <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">⬡</div>
+                <div>
+                    <h2>DeadlockGuard</h2>
+                    <p>OS RESOURCE MONITOR</p>
+                </div>
+            </div>
+
+            <nav>
+                <a class="active" href="#overview">◈ Overview</a>
+                <a href="#configuration">⚙ Configuration</a>
+                <a href="#resources">▦ Resources</a>
+                <a href="#graphs">◎ Graph Visualizer</a>
+                <a href="#recovery">⟳ Recovery Center</a>
+                <a href="#events">☷ Event Logs</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="status-dot"></span>
+                Backend connection pending
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>System Overview</h1>
+                    <p>Monitor and manage system resources</p>
+                </div>
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    SYSTEM READY
+                </div>
+            </header>
+
+            <!-- STATISTICS -->
+            <section class="stats-grid" id="overview">
+
+                <div class="stat-card">
+                    <span>Processes</span>
+                    <h2 id="processCount">0</h2>
+                    <small>Configured processes</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Resource Types</span>
+                    <h2 id="resourceCount">0</h2>
+                    <small>Available resource types</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Active Processes</span>
+                    <h2 id="activeCount">0</h2>
+                    <small>Currently active</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>System Status</span>
+                    <h2 id="deadlockStatus">SAFE</h2>
+                    <small>Deadlock monitoring</small>
+                </div>
+
+            </section>
+
+            <!-- CONFIGURATION -->
+            <section class="panel" id="configuration">
+                <div class="section-heading">
+                    <div>
+                        <h2>System Configuration</h2>
+                        <p>Configure processes and resources</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <label>
+                        Number of processes
+                        <input type="number" id="processInput"
+                               min="1" max="10" value="2">
+                    </label>
+
+                    <label>
+                        Number of resource types
+                        <input type="number" id="resourceInput"
+                               min="1" max="10" value="2">
+                    </label>
+                </div>
+
+                <div id="resourceConfiguration"></div>
+
+                <button id="initializeBtn" class="primary-btn">
+                    Initialize System →
+                </button>
+            </section>
+
+            <!-- RESOURCE MANAGEMENT -->
+            <section class="panel" id="resources">
+                <h2>Resource Management</h2>
+                <p>Allocate resources and submit process requests.</p>
+
+                <div class="form-grid">
+
+                    <label>
+                        Process
+                        <select id="processSelect">
+                            <option value="0">P0</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Resource
+                        <select id="resourceSelect">
+                            <option value="0">R0</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Number of instances
+                        <input type="number" id="instanceInput"
+                               min="1" value="1">
+                    </label>
+
+                </div>
+
+                <div class="button-row">
+                    <button id="allocateBtn" class="secondary-btn">
+                        + Allocate Resource
+                    </button>
+
+                    <button id="requestBtn" class="secondary-btn">
+                        ↗ Request Resource
+                    </button>
+                </div>
+            </section>
+
+            <!-- RESOURCE MATRICES -->
+            <section class="panel">
+                <h2>Live Resource Matrices</h2>
+
+                <div id="matrixContainer">
+                    <p>Initialize the system to view matrices.</p>
+                </div>
+            </section>
+
+            <!-- GRAPH VISUALIZATION -->
+            <section class="panel" id="graphs">
+                <h2>Resource Allocation Graph</h2>
+                <p>Interactive visualization of resource relationships.</p>
+
+                <div id="currentGraph" class="graph-container">
+                    Initialize the system to display the graph.
+                </div>
+            </section>
+
+            <!-- BEFORE / AFTER GRAPHS -->
+            <section class="panel">
+                <h2>Deadlock Comparison</h2>
+
+                <div class="comparison-grid">
+
+                    <div>
+                        <h3>Before Recovery</h3>
+                        <div id="beforeGraph" class="graph-container">
+                            Waiting for detection...
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>After Recovery</h3>
+                        <div id="afterGraph" class="graph-container">
+                            Waiting for recovery...
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- DETECTION AND RECOVERY -->
+            <section class="panel" id="recovery">
+                <h2>Deadlock Control Center</h2>
+
+                <div class="button-row">
+                    <button id="detectBtn" class="primary-btn">
+                        ⌕ Detect Deadlock
+                    </button>
+
+                    <button id="recoverBtn" class="danger-btn">
+                        ⟳ Recover System
+                    </button>
+                </div>
+
+                <div id="resultContainer">
+                    No analysis performed yet.
+                </div>
+            </section>
+
+            <!-- EVENT LOG -->
+            <section class="panel" id="events">
+                <h2>System Event Timeline</h2>
+                <div id="eventLog">
+                    <p>System events will appear here.</p>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

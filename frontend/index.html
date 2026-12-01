@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,8 +7,8 @@
 
     <link rel="stylesheet" href="style.css">
 
-    <!-- Interactive graph library -->
-    <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+    <!-- Graph library (version pinned so the demo never breaks) -->
+    <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
 </head>
 
 <body>
@@ -37,8 +36,8 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <span class="status-dot"></span>
-                Backend connection pending
+                <span class="status-dot" id="backendDot"></span>
+                <span id="backendStatus">Connecting to backend...</span>
             </div>
 
         </aside>
@@ -90,10 +89,9 @@
             <!-- CONFIGURATION -->
             <section class="panel" id="configuration">
                 <div class="section-heading">
-                    <div>
-                        <h2>System Configuration</h2>
-                        <p>Configure processes and resources</p>
-                    </div>
+                    <h2>System Configuration</h2>
+                    <p>Choose how many processes and resource types the system has.
+                       The tables below update as you type.</p>
                 </div>
 
                 <div class="form-grid">
@@ -110,7 +108,20 @@
                     </label>
                 </div>
 
-                <div id="resourceConfiguration"></div>
+                <div class="table-pair">
+                    <div>
+                        <h3 class="table-title">Processes</h3>
+                        <p class="table-hint">Programs that need resources to run.</p>
+                        <div id="processTable"></div>
+                    </div>
+
+                    <div>
+                        <h3 class="table-title">Resources</h3>
+                        <p class="table-hint">Set how many instances of each resource exist
+                           (for example, 2 printers).</p>
+                        <div id="resourceTable"></div>
+                    </div>
+                </div>
 
                 <button id="initializeBtn" class="primary-btn">
                     Initialize System →
@@ -120,9 +131,10 @@
             <!-- RESOURCE MANAGEMENT -->
             <section class="panel" id="resources">
                 <h2>Resource Management</h2>
-                <p>Allocate resources and submit process requests.</p>
+                <p>Allocate resources and submit process requests.
+                   The highlighted cell shows what your selection will change.</p>
 
-                <div class="form-grid">
+                <div class="form-grid form-grid-3">
 
                     <label>
                         Process
@@ -155,24 +167,35 @@
                         ↗ Request Resource
                     </button>
                 </div>
-            </section>
 
-            <!-- RESOURCE MATRICES -->
-            <section class="panel">
-                <h2>Live Resource Matrices</h2>
+                <div class="explain">
+                    <p><strong>Allocate</strong> gives the resource to the process right now
+                       (only if enough instances are free).</p>
+                    <p><strong>Request</strong> means the process is waiting for the resource.
+                       When processes wait for each other in a circle, that is a deadlock.</p>
+                </div>
 
-                <div id="matrixContainer">
-                    <p>Initialize the system to view matrices.</p>
+                <div id="operationTables" class="op-tables">
+                    <p class="empty-note">Initialize the system to see the allocation and request tables.</p>
                 </div>
             </section>
 
-            <!-- GRAPH VISUALIZATION -->
+            <!-- GRAPH -->
             <section class="panel" id="graphs">
                 <h2>Resource Allocation Graph</h2>
-                <p>Interactive visualization of resource relationships.</p>
+                <p>A picture of which process holds which resource, and who is waiting.</p>
 
-                <div id="currentGraph" class="graph-container">
+                <div id="currentGraph" class="graph-box">
                     Initialize the system to display the graph.
+                </div>
+
+                <div class="legend">
+                    <span><i class="sw sw-process"></i> Process</span>
+                    <span><i class="sw sw-resource"></i> Resource</span>
+                    <span><i class="sw sw-alloc"></i> Allocated (resource → process)</span>
+                    <span><i class="sw sw-request"></i> Requested / waiting (process → resource)</span>
+                    <span><i class="sw sw-deadlocked"></i> Deadlocked</span>
+                    <span><i class="sw sw-terminated"></i> Terminated</span>
                 </div>
             </section>
 
@@ -184,14 +207,14 @@
 
                     <div>
                         <h3>Before Recovery</h3>
-                        <div id="beforeGraph" class="graph-container">
+                        <div id="beforeGraph" class="graph-box">
                             Waiting for detection...
                         </div>
                     </div>
 
                     <div>
                         <h3>After Recovery</h3>
-                        <div id="afterGraph" class="graph-container">
+                        <div id="afterGraph" class="graph-box">
                             Waiting for recovery...
                         </div>
                     </div>
